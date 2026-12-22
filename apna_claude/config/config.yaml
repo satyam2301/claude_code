@@ -14,3 +14,7 @@ agent:
 
 logging:
   level: INFO
+
+tracing:
+  enabled: true
+  project: claude-code-local

@@ -48,4 +48,12 @@ def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
     if env_log_level := os.getenv("LOG_LEVEL"):
         logging_cfg["level"] = env_log_level
 
+    tracing_cfg = config.setdefault("tracing", {})
+    if (env_tracing := os.getenv("LANGSMITH_TRACING")) is not None:
+        tracing_cfg["enabled"] = env_tracing.strip().lower() in {"1", "true", "yes"}
+    if env_project := os.getenv("LANGSMITH_PROJECT") or os.getenv("LANGSMITH_AGENT_ID"):
+        tracing_cfg["project"] = env_project
+    if tracing_cfg.get("project") and not os.getenv("LANGSMITH_PROJECT"):
+        os.environ["LANGSMITH_PROJECT"] = str(tracing_cfg["project"])
+
     return config

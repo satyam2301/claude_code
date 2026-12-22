@@ -1,5 +1,6 @@
 """Factory functions for creating OpenAI-compatible LLM clients."""
 
+import os
 from typing import Any
 
 from openai import OpenAI
@@ -24,7 +25,18 @@ def get_llm(config: dict[str, Any] | None = None) -> OpenAI:
         raise ValueError(f"Missing API key for provider '{provider}'. Set {env_var} in .env.")
 
     logger.info(f"Using LLM provider: {provider}, model: {model}")
-    return OpenAI(api_key=api_key, base_url=base_url)
+    client = OpenAI(api_key=api_key, base_url=base_url)
+
+    tracing_enabled = cfg.get("tracing", {}).get("enabled", False) and bool(
+        os.getenv("LANGSMITH_API_KEY")
+    )
+    if tracing_enabled:
+        from langsmith.wrappers import wrap_openai
+
+        client = wrap_openai(client)
+        logger.info("LangSmith tracing enabled")
+
+    return client
 
 
 def get_embedder(config: dict[str, Any] | None = None) -> OpenAI:
