@@ -47,6 +47,15 @@ def run() -> None:
         if cmd == "/model":
             ui.console.print(f"[dim]Active model: {llm_cfg.get('provider')}:{llm_cfg.get('model')}[/dim]\n")
             continue
+        if cmd == "/memory":
+            facts = agent.memory.list_all()
+            if facts:
+                for fact in facts:
+                    ui.console.print(f"  • {fact}")
+            else:
+                ui.console.print("[dim]No long-term memory facts saved yet.[/dim]")
+            ui.console.print()
+            continue
         if cmd == "/clear":
             agent = ChatAgent(
                 config=config,

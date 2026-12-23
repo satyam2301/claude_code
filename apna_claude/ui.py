@@ -20,6 +20,7 @@ _TOOL_DISPLAY = {
     "list_files": ("List", "directory"),
     "search_code": ("Search", "query"),
     "retrieve_context": ("Retrieve", "query"),
+    "remember_fact": ("Remember", "fact"),
     "run_command": ("Bash", "command"),
 }
 
@@ -122,10 +123,11 @@ class TerminalUI:
         """Display available slash commands."""
         self.console.print(
             Panel(
-                "/help   Show this help\n"
-                "/clear  Reset conversation history and start a new thread\n"
-                "/model  Show active LLM provider and model\n"
-                "exit    Quit apna_claude",
+                "/help    Show this help\n"
+                "/clear   Reset conversation history and start a new thread\n"
+                "/model   Show active LLM provider and model\n"
+                "/memory  Show persisted project memory facts\n"
+                "exit     Quit apna_claude",
                 title="[bold]Commands[/bold]",
                 title_align="left",
                 box=box.ROUNDED,
