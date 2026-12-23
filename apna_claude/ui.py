@@ -19,6 +19,7 @@ _TOOL_DISPLAY = {
     "edit_file": ("Edit", "path"),
     "list_files": ("List", "directory"),
     "search_code": ("Search", "query"),
+    "retrieve_context": ("Retrieve", "query"),
     "run_command": ("Bash", "command"),
 }
 

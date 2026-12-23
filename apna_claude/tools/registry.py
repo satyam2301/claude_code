@@ -5,6 +5,7 @@ from typing import Any, Callable
 
 from langsmith import traceable
 
+from apna_claude.context.retrievers import BM25Retriever
 from apna_claude.safety import check_tool_permission
 from apna_claude.tools.file_tools import (
     edit_file,
@@ -15,6 +16,12 @@ from apna_claude.tools.file_tools import (
 )
 from apna_claude.tools.shell_tools import run_command
 
+def retrieve_context(query: str, top_k: int = 5) -> str:
+    """Search the indexed codebase for relevant AST/line code chunks."""
+    retriever = BM25Retriever()
+    return retriever.format_results(retriever.retrieve(query, top_k=top_k))
+
+
 TOOL_MAP: dict[str, Callable[..., str]] = {
     "read_file": read_file,
     "write_file": write_file,
@@ -22,6 +29,7 @@ TOOL_MAP: dict[str, Callable[..., str]] = {
     "list_files": list_files,
     "search_code": search_code,
     "run_command": run_command,
+    "retrieve_context": retrieve_context,
 }
 
 TOOL_SCHEMAS: list[dict[str, Any]] = [
@@ -113,6 +121,21 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                     "timeout": {"type": "integer", "description": "Timeout in seconds (default 30)."},
                 },
                 "required": ["command"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "retrieve_context",
+            "description": "Search the indexed codebase using BM25 to find relevant functions, classes, and files.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Natural language or symbol query."},
+                    "top_k": {"type": "integer", "description": "Maximum number of chunks to return (default 5)."},
+                },
+                "required": ["query"],
             },
         },
     },
