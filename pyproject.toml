@@ -28,4 +28,4 @@ packages = [{include = "apna_claude"}]
 
 
 [tool.poetry.scripts]
-educosys_claude = "apna_claude.main:run"
+apna-claude = "apna_claude.main:run"

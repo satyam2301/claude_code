@@ -51,7 +51,7 @@ class TerminalUI:
         body.append("  Thread:    ", style="dim")
         body.append(f"{thread_id[:8]}\n", style="cyan")
         body.append("  Commands:  ", style="dim")
-        body.append("/help  /clear  /model  exit", style="dim italic")
+        body.append("/help  /init  /memory  /clear  /model  exit", style="dim italic")
 
         self.console.print(
             Panel(
@@ -124,6 +124,7 @@ class TerminalUI:
         self.console.print(
             Panel(
                 "/help    Show this help\n"
+                "/init    Initialize CLAUDE.md and .apna_claude/ in this project\n"
                 "/clear   Reset conversation history and start a new thread\n"
                 "/model   Show active LLM provider and model\n"
                 "/memory  Show persisted project memory facts\n"

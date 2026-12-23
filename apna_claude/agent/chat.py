@@ -8,6 +8,7 @@ from langsmith import traceable
 from apna_claude.config import load_config
 from apna_claude.context.memory import LongTermMemory, trim_messages
 from apna_claude.llm.factory import get_llm
+from apna_claude.project import load_claude_md
 from apna_claude.tools import TOOL_SCHEMAS, execute_tool
 
 DEFAULT_SYSTEM_PROMPT = (
@@ -36,7 +37,7 @@ class ChatAgent:
         self.on_tool_call = on_tool_call
         self.confirm_fn = confirm_fn
         self.memory = LongTermMemory()
-        full_prompt = system_prompt + self.memory.format_for_prompt()
+        full_prompt = system_prompt + load_claude_md() + self.memory.format_for_prompt()
         self.messages: list[dict[str, Any]] = [
             {"role": "system", "content": full_prompt}
         ]
