@@ -21,7 +21,11 @@ def run() -> None:
     def log_tool_call(name: str, arguments: str) -> None:
         console.print(f"[dim]  ↳ {name}({arguments})[/dim]")
 
-    agent = ChatAgent(config=config, on_tool_call=log_tool_call)
+    def confirm_action(summary: str) -> bool:
+        answer = console.input(f"[yellow]  Allow {summary}? [y/N]: [/yellow]").strip().lower()
+        return answer in {"y", "yes"}
+
+    agent = ChatAgent(config=config, on_tool_call=log_tool_call, confirm_fn=confirm_action)
     console.print(
         f"[bold green]apna_claude[/bold green] "
         f"({llm_cfg.get('provider')}:{llm_cfg.get('model')}, "

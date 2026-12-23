@@ -5,6 +5,7 @@ from typing import Any, Callable
 
 from langsmith import traceable
 
+from apna_claude.safety import check_tool_permission
 from apna_claude.tools.file_tools import (
     edit_file,
     list_files,
@@ -119,8 +120,12 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
 
 
 @traceable(run_type="tool", name="execute_tool")
-def execute_tool(name: str, arguments: dict[str, Any] | str) -> str:
-    """Dispatch a tool call by name with parsed arguments."""
+def execute_tool(
+    name: str,
+    arguments: dict[str, Any] | str,
+    confirm_fn: Callable[[str], bool] | None = None,
+) -> str:
+    """Dispatch a tool call by name with safety checks and parsed arguments."""
     tool_fn = TOOL_MAP.get(name)
     if tool_fn is None:
         return f"Error: Unknown tool '{name}'."
@@ -132,6 +137,9 @@ def execute_tool(name: str, arguments: dict[str, Any] | str) -> str:
             return f"Error: Invalid JSON arguments for '{name}': {exc}"
     else:
         parsed_args = arguments
+
+    if denial := check_tool_permission(name, parsed_args, confirm_fn=confirm_fn):
+        return denial
 
     try:
         return tool_fn(**parsed_args)

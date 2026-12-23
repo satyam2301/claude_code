@@ -32,7 +32,7 @@ Sequential build plan aligned with the modular architecture in [readme.md](./rea
   - Upgrade `ChatAgent` into a multi-step tool-use loop (model → tool call → tool result → model)
   - Enforce `agent.max_steps` from `config.yaml` and trace tool executions as nested spans in LangSmith
 
-- [ ] **Step 5: Safety & Permission Layer (`apna_claude/safety/`)**
+- [x] **Step 5: Safety & Permission Layer (`apna_claude/safety/`)**
   - Restrict file operations to the active workspace root
   - Add interactive user confirmation before running shell commands or overwriting/deleting files
 

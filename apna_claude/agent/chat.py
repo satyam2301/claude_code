@@ -25,6 +25,7 @@ class ChatAgent:
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
         session_id: str | None = None,
         on_tool_call: Callable[[str, str], None] | None = None,
+        confirm_fn: Callable[[str], bool] | None = None,
     ) -> None:
         self.config = config or load_config()
         self.llm_cfg = self.config["llm"]
@@ -32,6 +33,7 @@ class ChatAgent:
         self.client = get_llm(self.config)
         self.session_id = session_id or str(uuid.uuid4())
         self.on_tool_call = on_tool_call
+        self.confirm_fn = confirm_fn
         self.messages: list[dict[str, Any]] = [
             {"role": "system", "content": system_prompt}
         ]
@@ -74,7 +76,11 @@ class ChatAgent:
             for tc in msg.tool_calls:
                 if self.on_tool_call:
                     self.on_tool_call(tc.function.name, tc.function.arguments)
-                result = execute_tool(tc.function.name, tc.function.arguments)
+                result = execute_tool(
+                    tc.function.name,
+                    tc.function.arguments,
+                    confirm_fn=self.confirm_fn,
+                )
                 self.messages.append(
                     {
                         "role": "tool",
