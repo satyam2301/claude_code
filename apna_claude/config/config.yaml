@@ -6,11 +6,20 @@ llm:
   max_tokens: 4096
 
 embeddings:
-  provider: openai
-  model: text-embedding-3-small
+  provider: pinecone
+  model: llama-text-embed-v2
+
+vector_store:
+  provider: pinecone
+  index_name: apna-claude
+  namespace: default
 
 agent:
   max_steps: 15
 
 logging:
   level: INFO
+
+tracing:
+  enabled: true
+  project: claude-code-local

@@ -44,8 +44,31 @@ def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
     if default_base_url and not llm_cfg.get("base_url"):
         llm_cfg["base_url"] = default_base_url
 
+    emb_cfg = config.setdefault("embeddings", {})
+    if env_emb_model := os.getenv("EMBEDDINGS_MODEL"):
+        emb_cfg["model"] = env_emb_model
+    emb_provider = str(emb_cfg.get("provider", "openai")).lower()
+    emb_cfg["api_key"] = os.getenv(
+        "PINECONE_API_KEY" if emb_provider == "pinecone" else "OPENAI_API_KEY", ""
+    )
+
+    vs_cfg = config.setdefault("vector_store", {})
+    if env_vs_index := os.getenv("PINECONE_INDEX"):
+        vs_cfg["index_name"] = env_vs_index
+    if env_vs_host := os.getenv("PINECONE_HOST"):
+        vs_cfg["host"] = env_vs_host
+    vs_cfg["api_key"] = os.getenv("PINECONE_API_KEY", "")
+
     logging_cfg = config.setdefault("logging", {})
     if env_log_level := os.getenv("LOG_LEVEL"):
         logging_cfg["level"] = env_log_level
+
+    tracing_cfg = config.setdefault("tracing", {})
+    if (env_tracing := os.getenv("LANGSMITH_TRACING")) is not None:
+        tracing_cfg["enabled"] = env_tracing.strip().lower() in {"1", "true", "yes"}
+    if env_project := os.getenv("LANGSMITH_PROJECT") or os.getenv("LANGSMITH_AGENT_ID"):
+        tracing_cfg["project"] = env_project
+    if tracing_cfg.get("project") and not os.getenv("LANGSMITH_PROJECT"):
+        os.environ["LANGSMITH_PROJECT"] = str(tracing_cfg["project"])
 
     return config
