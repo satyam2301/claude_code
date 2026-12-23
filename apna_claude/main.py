@@ -18,7 +18,10 @@ def run() -> None:
         console.print(f"[red]Missing API key.[/red] Add {env_var} to your .env file.")
         return
 
-    agent = ChatAgent(config=config)
+    def log_tool_call(name: str, arguments: str) -> None:
+        console.print(f"[dim]  ↳ {name}({arguments})[/dim]")
+
+    agent = ChatAgent(config=config, on_tool_call=log_tool_call)
     console.print(
         f"[bold green]apna_claude[/bold green] "
         f"({llm_cfg.get('provider')}:{llm_cfg.get('model')}, "

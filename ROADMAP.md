@@ -24,11 +24,11 @@ Sequential build plan aligned with the modular architecture in [readme.md](./rea
 
 ## Next Steps
 
-- [ ] **Step 3: Core File & Shell Tools (`apna_claude/tools/`)**
+- [x] **Step 3: Core File & Shell Tools (`apna_claude/tools/`)**
   - Implement atomic coding tools: `read_file`, `write_file`, `edit_file`, `list_files`, `search_code` (grep), and `run_command`
   - Define JSON schemas so the LLM can invoke tools via function calling
 
-- [ ] **Step 4: Agent Tool-Calling Loop (`apna_claude/agent/`)**
+- [x] **Step 4: Agent Tool-Calling Loop (`apna_claude/agent/`)**
   - Upgrade `ChatAgent` into a multi-step tool-use loop (model → tool call → tool result → model)
   - Enforce `agent.max_steps` from `config.yaml` and trace tool executions as nested spans in LangSmith
 
