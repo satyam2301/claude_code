@@ -1,55 +1,68 @@
 """Entry point for apna_claude."""
 
-from rich.console import Console
-from rich.markdown import Markdown
-
 from apna_claude.agent import ChatAgent
 from apna_claude.config import load_config
+from apna_claude.ui import TerminalUI
 
 
 def run() -> None:
     """Run the interactive CLI chat loop."""
-    console = Console()
+    ui = TerminalUI()
     config = load_config()
     llm_cfg = config.get("llm", {})
 
     if not llm_cfg.get("api_key"):
         env_var = llm_cfg.get("api_key_env", "GROQ_API_KEY")
-        console.print(f"[red]Missing API key.[/red] Add {env_var} to your .env file.")
+        ui.console.print(f"[red]Missing API key.[/red] Add {env_var} to your .env file.")
         return
 
-    def log_tool_call(name: str, arguments: str) -> None:
-        console.print(f"[dim]  ↳ {name}({arguments})[/dim]")
-
-    def confirm_action(summary: str) -> bool:
-        answer = console.input(f"[yellow]  Allow {summary}? [y/N]: [/yellow]").strip().lower()
-        return answer in {"y", "yes"}
-
-    agent = ChatAgent(config=config, on_tool_call=log_tool_call, confirm_fn=confirm_action)
-    console.print(
-        f"[bold green]apna_claude[/bold green] "
-        f"({llm_cfg.get('provider')}:{llm_cfg.get('model')}, "
-        f"thread={agent.session_id[:8]}) — "
-        f"type [bold]exit[/bold] or [bold]quit[/bold] to stop.\n"
+    agent = ChatAgent(
+        config=config,
+        on_tool_call=ui.log_tool_call,
+        confirm_fn=ui.confirm_action,
+    )
+    ui.render_banner(
+        provider=str(llm_cfg.get("provider", "")),
+        model=str(llm_cfg.get("model", "")),
+        thread_id=agent.session_id,
     )
 
     while True:
         try:
-            user_input = console.input("[bold cyan]You:[/bold cyan] ").strip()
+            user_input = ui.prompt_user()
         except (KeyboardInterrupt, EOFError):
-            console.print("\nGoodbye!")
+            ui.console.print("\n[dim]Goodbye![/dim]")
             break
 
         if not user_input:
             continue
-        if user_input.lower() in {"exit", "quit"}:
-            console.print("Goodbye!")
-            break
 
-        reply = agent.chat(user_input)
-        console.print("[bold magenta]Assistant:[/bold magenta]")
-        console.print(Markdown(reply))
-        console.print()
+        cmd = user_input.lower()
+        if cmd in {"exit", "quit"}:
+            ui.console.print("[dim]Goodbye![/dim]")
+            break
+        if cmd == "/help":
+            ui.render_help()
+            continue
+        if cmd == "/model":
+            ui.console.print(f"[dim]Active model: {llm_cfg.get('provider')}:{llm_cfg.get('model')}[/dim]\n")
+            continue
+        if cmd == "/clear":
+            agent = ChatAgent(
+                config=config,
+                on_tool_call=ui.log_tool_call,
+                confirm_fn=ui.confirm_action,
+            )
+            ui.console.print(f"[dim]Cleared history. New thread: {agent.session_id[:8]}[/dim]\n")
+            continue
+
+        ui.start_thinking()
+        try:
+            reply = agent.chat(user_input)
+        finally:
+            ui.stop_thinking()
+
+        ui.render_reply(reply)
 
 
 if __name__ == "__main__":
