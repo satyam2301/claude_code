@@ -18,8 +18,11 @@ PROVIDER_ENV_MAP: dict[str, tuple[str, str, str | None]] = {
 
 
 def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load .env variables and merge them with settings from config.yaml."""
+    """Load .env variables (global + active workspace) and merge with config.yaml."""
     load_dotenv(PROJECT_ROOT / ".env")
+    cwd_env = Path.cwd().resolve() / ".env"
+    if cwd_env.is_file() and cwd_env.parent != PROJECT_ROOT:
+        load_dotenv(cwd_env, override=True)
 
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.exists():
