@@ -5,6 +5,7 @@ from typing import Any, Callable
 
 from langsmith import traceable
 
+from apna_claude.context.memory import LongTermMemory
 from apna_claude.context.retrievers import BM25Retriever
 from apna_claude.safety import check_tool_permission
 from apna_claude.tools.file_tools import (
@@ -22,6 +23,11 @@ def retrieve_context(query: str, top_k: int = 5) -> str:
     return retriever.format_results(retriever.retrieve(query, top_k=top_k))
 
 
+def remember_fact(fact: str) -> str:
+    """Persist an important project fact or user preference across sessions."""
+    return LongTermMemory().add(fact)
+
+
 TOOL_MAP: dict[str, Callable[..., str]] = {
     "read_file": read_file,
     "write_file": write_file,
@@ -30,6 +36,7 @@ TOOL_MAP: dict[str, Callable[..., str]] = {
     "search_code": search_code,
     "run_command": run_command,
     "retrieve_context": retrieve_context,
+    "remember_fact": remember_fact,
 }
 
 TOOL_SCHEMAS: list[dict[str, Any]] = [
@@ -136,6 +143,20 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                     "top_k": {"type": "integer", "description": "Maximum number of chunks to return (default 5)."},
                 },
                 "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "remember_fact",
+            "description": "Save a persistent project fact or user preference across future sessions.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fact": {"type": "string", "description": "Concise fact or preference to remember."},
+                },
+                "required": ["fact"],
             },
         },
     },

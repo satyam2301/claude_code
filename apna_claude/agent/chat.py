@@ -6,6 +6,7 @@ import uuid
 from langsmith import traceable
 
 from apna_claude.config import load_config
+from apna_claude.context.memory import LongTermMemory, trim_messages
 from apna_claude.llm.factory import get_llm
 from apna_claude.tools import TOOL_SCHEMAS, execute_tool
 
@@ -34,8 +35,10 @@ class ChatAgent:
         self.session_id = session_id or str(uuid.uuid4())
         self.on_tool_call = on_tool_call
         self.confirm_fn = confirm_fn
+        self.memory = LongTermMemory()
+        full_prompt = system_prompt + self.memory.format_for_prompt()
         self.messages: list[dict[str, Any]] = [
-            {"role": "system", "content": system_prompt}
+            {"role": "system", "content": full_prompt}
         ]
 
     def chat(self, user_input: str) -> str:
@@ -51,6 +54,7 @@ class ChatAgent:
         self.messages.append({"role": "user", "content": user_input})
 
         for _ in range(self.max_steps):
+            self.messages = trim_messages(self.messages)
             response = self.client.chat.completions.create(
                 model=self.llm_cfg["model"],
                 temperature=self.llm_cfg.get("temperature", 0.2),

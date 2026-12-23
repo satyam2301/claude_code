@@ -36,7 +36,7 @@ Sequential build plan aligned with the modular architecture in [readme.md](./rea
   - Restrict file operations to the active workspace root
   - Add interactive user confirmation before running shell commands or overwriting/deleting files
 
-- [ ] **Step 6: Context, Indexing & Memory (`apna_claude/context/`)**
+- [x] **Step 6: Context, Indexing & Memory (`apna_claude/context/`)**
   - **`indexers/`**: Chunk and index repository files into ChromaDB (`chromadb`)
   - **`retrievers/`**: Semantic + keyword search to inject relevant codebase snippets into prompts
   - **`memory/`**: Short-term session compaction and long-term project memory
